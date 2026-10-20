@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using Tsukiyuki_Miyako.MiyakoModCode.Powers;
+using Tsukiyuki_Miyako.MiyakoModCode.Compatibility;
 
 namespace TsukiyukiMiyako.Scripts.Powers;
 
@@ -91,7 +92,7 @@ public sealed class JavelinMissilePower : MiyakoModPower
         }
 
         // 命中：单段，dealer 取卡主，cardSource 取原卡（加成口径与卡面一致）
-        await CreatureCmd.Damage(
+        await CreatureCmdCompat.DamageFrom(
             choiceContext,
             base.Owner,
             base.Amount,

@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
+using Tsukiyuki_Miyako.MiyakoModCode.Compatibility;
 
 namespace TsukiyukiMiyako.Scripts.Cards;
 
@@ -67,7 +68,7 @@ public sealed class JustAScratch : CustomCardModel
             this);
 
         // 2) 失去所有格挡（含破格挡音效与钩子，照原版 Expose 的写法）
-        await CreatureCmd.LoseBlock(base.Owner.Creature, base.Owner.Creature.Block);
+        await CreatureCmdCompat.LoseBlock(choiceContext, base.Owner.Creature, base.Owner.Creature.Block, base.Owner.Creature);
     }
 
     protected override void OnUpgrade()

@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using Tsukiyuki_Miyako.MiyakoModCode.Powers;
+using Tsukiyuki_Miyako.MiyakoModCode.Compatibility;
 
 namespace TsukiyukiMiyako.Scripts.Powers;
 
@@ -87,7 +88,7 @@ public sealed class FightBackPower : MiyakoModPower
         if (!_tookHpLoss && !base.Owner.IsDead)
         {
             Flash();
-            await CreatureCmd.Damage(
+            await CreatureCmdCompat.DamageAll(
                 choiceContext,
                 base.CombatState!.HittableEnemies,
                 base.Amount,

@@ -12,6 +12,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.ValueProps;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
+using Tsukiyuki_Miyako.MiyakoModCode.Compatibility;
 
 namespace TsukiyukiMiyako.Scripts.Cards;
 
@@ -77,13 +78,14 @@ public sealed class RpgLauncher : CustomCardModel
         // 3) 相邻溅射：用第 1 步锁定的列表结算（已死的目标由伤害系统自行跳过）
         if (splashTargets.Count > 0)
         {
-            await CreatureCmd.Damage(
+            await CreatureCmdCompat.DamageAll(
                 choiceContext,
                 splashTargets,
                 base.DynamicVars["Splash"].BaseValue,
                 ValueProp.Move,
                 base.Owner.Creature,
-                this);
+                this,
+                cardPlay);
         }
     }
 

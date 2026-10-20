@@ -12,6 +12,7 @@ using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
+using Tsukiyuki_Miyako.MiyakoModCode.Compatibility;
 using TsukiyukiMiyako.Scripts.Powers;
 
 namespace TsukiyukiMiyako.Scripts.Cards;
@@ -80,12 +81,13 @@ public sealed class ImFine : CustomCardModel
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
 
         // 1) 失去生命（Unblockable | Unpowered | Move = 官方 cardHpLoss，不吃格挡与减伤）
-        await CreatureCmd.Damage(
+        await CreatureCmdCompat.Damage(
             choiceContext,
             base.Owner.Creature,
             base.DynamicVars.HpLoss.BaseValue,
             ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move,
-            this);
+            this,
+            cardPlay);
 
         // 2) +力量
         await PowerCmd.Apply<StrengthPower>(

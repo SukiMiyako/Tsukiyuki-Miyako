@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.ValueProps;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
+using Tsukiyuki_Miyako.MiyakoModCode.Compatibility;
 using TsukiyukiMiyako.Scripts;
 
 namespace TsukiyukiMiyako.Scripts.Cards;
@@ -64,12 +65,13 @@ public sealed class DeadlySneeze : CustomCardModel
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
 
         // 1) 先掉血（Unblockable | Unpowered | Move = 官方 cardHpLoss，不吃格挡与减伤）
-        await CreatureCmd.Damage(
+        await CreatureCmdCompat.Damage(
             choiceContext,
             Owner.Creature,
             DynamicVars.HpLoss.BaseValue,
             ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move,
-            this);
+            this,
+            cardPlay);
 
         // 2) 再攒羁绊
         await PowerCmd.Apply<SenseiPower>(
