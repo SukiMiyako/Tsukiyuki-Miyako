@@ -16,7 +16,7 @@ public sealed class GentleDependence : CustomCardModel
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => new List<DynamicVar>
     {
-        new PowerVar<GentleDependencePower>(1m)
+        new PowerVar<GentleDependencePower>(2m)
     };
 
     public override string PortraitPath => $"res://Tsukiyuki Miyako/images/cards/{Id.Entry.ToLowerInvariant()}.png";

@@ -36,6 +36,7 @@ public sealed class NightViewWithYou : CustomCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars["NightViewWithYouPower"].UpgradeValueBy(1m);
+        // 效果固定为「等量装填」，升级只减费
+        base.EnergyCost.UpgradeBy(-1);
     }
 }

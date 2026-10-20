@@ -17,7 +17,7 @@ using TsukiyukiMiyako.Scripts.Powers;
 namespace TsukiyukiMiyako.Scripts.Cards;
 
 /// <summary>
-/// 「离我远点！」——2 能量 / 攻击 / 普通 / 单体。**仅能在[寂寞]状态下打出，消耗。**
+/// 「离我远点！」——1 能量 / 攻击 / 普通 / 单体。**仅能在[寂寞]状态下打出，消耗。**
 ///
 /// 造成 15 点伤害，并获得 1 层[gold]缓冲[/gold]。
 ///
@@ -38,8 +38,8 @@ namespace TsukiyukiMiyako.Scripts.Cards;
 [Pool(typeof(MiyakoCardPool))]
 public sealed class StayAway : CustomCardModel
 {
-    // 2费 | 攻击 | 普通 | 单体
-    private const int energyCost = 2;
+    // 1费 | 攻击 | 普通 | 单体
+    private const int energyCost = 1;
     private const CardType type = CardType.Attack;
     private const CardRarity rarity = CardRarity.Common;
     private const TargetType targetType = TargetType.AnyEnemy;
