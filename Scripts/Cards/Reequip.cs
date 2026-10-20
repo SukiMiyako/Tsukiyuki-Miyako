@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
+using Tsukiyuki_Miyako.MiyakoModCode.Compatibility;
 using TsukiyukiMiyako.Scripts;
 
 namespace TsukiyukiMiyako.Scripts.Cards;
@@ -64,7 +65,7 @@ public sealed class Reequip : CustomCardModel
         List<CardModel> hand = PileType.Hand.GetPile(Owner).Cards.ToList();
         foreach (CardModel card in hand)
         {
-            await CardCmd.Exhaust(choiceContext, card);
+            await CardCmdCompat.Exhaust(choiceContext, card);
         }
 
         // 2) 生成 4 张配备，塞回手牌

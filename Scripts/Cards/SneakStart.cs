@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
+using Tsukiyuki_Miyako.MiyakoModCode.Compatibility;
 using TsukiyukiMiyako.Scripts;
 
 namespace TsukiyukiMiyako.Scripts;
@@ -37,7 +38,7 @@ public sealed class SneakStart : CustomCardModel
         CardModel cardModel = (await CardSelectCmd.FromHand(prefs: new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 1), context: choiceContext, player: Owner, filter: null, source: this)).FirstOrDefault()!;
         if (cardModel != null)
         {
-            await CardCmd.Exhaust(choiceContext, cardModel);
+            await CardCmdCompat.Exhaust(choiceContext, cardModel);
         }
         // 仅修复：
         await PowerCmd.Apply<SenseiPower>(new BlockingPlayerChoiceContext(), base.Owner.Creature, base.DynamicVars["SenseiPower"].BaseValue, base.Owner.Creature, null);

@@ -12,6 +12,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
+using Tsukiyuki_Miyako.MiyakoModCode.Compatibility;
 
 namespace TsukiyukiMiyako.Scripts.Cards;
 
@@ -75,7 +76,7 @@ public sealed class CantWaste : CustomCardModel
             return;
         }
 
-        await CardCmd.Exhaust(choiceContext, picked);
+        await CardCmdCompat.Exhaust(choiceContext, picked);
         await PlayerCmd.GainEnergy(DynamicVars.Energy.IntValue, Owner);
     }
 
