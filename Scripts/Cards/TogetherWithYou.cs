@@ -97,7 +97,8 @@ public sealed class TogetherWithYou : CustomCardModel
 
     protected override void OnUpgrade()
     {
-        // 系数 6 → 8（例：5 层羁绊 40 → 50 伤）
-        DynamicVars.ExtraDamage.UpgradeValueBy(2m);
+        // 升级只减费，**不动倍率** —— 每层 ×6 已经是线性放大了，
+        // 再让升级去加系数（6 → 8）等于在羁绊堆高时越滚越离谱。
+        base.EnergyCost.UpgradeBy(-1);
     }
 }

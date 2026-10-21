@@ -194,7 +194,7 @@
   "TSUKIYUKIMIYAKO-THANKS_SENSEI.title": "帮大忙了！老师！",
   "TSUKIYUKIMIYAKO-THANKS_SENSEI.description": "失去{SenseiPower:diff()}层[blue]师生羁绊[/blue]。\n将1张{IfUpgraded:show:[gold]升级过[/gold]的}随机[gold]配备[/gold]牌加入你的手牌，本回合免费打出。",
   "TSUKIYUKIMIYAKO-TOGETHER_WITH_YOU.title": "与你一起",
-  "TSUKIYUKIMIYAKO-TOGETHER_WITH_YOU.description": "消耗你所有的[blue]师生羁绊[/blue]：造成{CalculatedDamage:diff()}点伤害。\n（伤害 = {CalculationBase:diff()} + [blue]师生羁绊[/blue]层数 × {ExtraDamage:diff()}）",
+  "TSUKIYUKIMIYAKO-TOGETHER_WITH_YOU.description": "消耗你所有的[blue]师生羁绊[/blue]：造成{CalculatedDamage:diff()}点伤害。\n（伤害 = 10 + [blue]师生羁绊[/blue]层数 × 6）",
   "TSUKIYUKIMIYAKO-WAVES_LONGING.title": "浪间牵念",
   "TSUKIYUKIMIYAKO-WAVES_LONGING.description": "消耗{SenseiPower:diff()}层[blue]师生羁绊[/blue]。抽{Cards:diff()}张牌。",
   "TSUKIYUKIMIYAKO-WE_ARE_RABBITS.title": "We are Rabbits!",
