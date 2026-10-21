@@ -97,8 +97,10 @@ public sealed class TogetherWithYou : CustomCardModel
 
     protected override void OnUpgrade()
     {
-        // 升级只减费，**不动倍率** —— 每层 ×6 已经是线性放大了，
-        // 再让升级去加系数（6 → 8）等于在羁绊堆高时越滚越离谱。
-        base.EnergyCost.UpgradeBy(-1);
+        // 升级只给【保留】，费用与倍率都不动。
+        // 这张牌的爆发已经很高（羁绊堆起来后一下就是几十点），
+        // 加系数是乘性放大、减费是白送一次出手，都过头；
+        // 「保留」给的是**等待的资格** —— 攒到想要的那一刻再打出去。
+        AddKeyword(CardKeyword.Retain);
     }
 }
