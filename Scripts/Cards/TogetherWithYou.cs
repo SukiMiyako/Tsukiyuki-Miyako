@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.ValueProps;
+using Tsukiyuki_Miyako.MiyakoModCode.Cards;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
 using TsukiyukiMiyako.Scripts;
 using TsukiyukiMiyako.Scripts.Powers;
@@ -72,8 +73,20 @@ public sealed class TogetherWithYou : CustomCardModel
     {
     }
 
+    /// <summary>
+    /// 别的角色没有羁绊体系时整张牌空放（规则见 <see cref="BondCards"/>）：
+    /// 红字提示，打出照常吃能量，但什么都不发生。
+    /// </summary>
+    protected override bool ShouldGlowRedInternal => !BondCards.ShouldWork(this);
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
+        // 别的角色没有羁绊体系（且卡组里没有 RABBIT 牌）→ 整张牌空放，见 BondCards
+        if (!BondCards.ShouldWork(this))
+        {
+            return;
+        }
+
         ArgumentNullException.ThrowIfNull(cardPlay.Target, nameof(cardPlay.Target));
 
         // 1) 先按当前羁绊结算伤害（顺序不能反，理由见类注释）

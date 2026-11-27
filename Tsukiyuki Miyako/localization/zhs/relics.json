@@ -5,5 +5,9 @@
 
   "TSUKIYUKIMIYAKO-ORIG_DREAM_UPGRADED.title": "萦系梦之名札",
   "TSUKIYUKIMIYAKO-ORIG_DREAM_UPGRADED.description": "每回合开始时，抽[blue]{Cards}[/blue]张牌,\n战斗开始时装填[blue]{Magazine:diff()}[/blue]发弹夹，获得两层师生羁绊。\n当师生羁绊大于5点时，获得2点力量。",
-  "TSUKIYUKIMIYAKO-ORIG_DREAM_UPGRADED.flavor": "「过去的就让它过去吧，重要的是在当下守护好老师跟小队的大家」"
+  "TSUKIYUKIMIYAKO-ORIG_DREAM_UPGRADED.flavor": "「过去的就让它过去吧，重要的是在当下守护好老师跟小队的大家」",
+
+  "TSUKIYUKIMIYAKO-TECHNIQUE_FUSE.title": "术式熔断",
+  "TSUKIYUKIMIYAKO-TECHNIQUE_FUSE.description": "每回合内，前[blue]15[/blue]张牌不触发。\n超过15张后：每打出[blue]4[/blue]张牌，将一张[gold]孢子心灵青春版[/gold]加入手牌；\n每打出[blue]7[/blue]张牌，将一张[gold]笨拙[/gold]加入手牌；\n每打出[blue]11[/blue]张牌，将一张[gold]执迷青春版[/gold]加入手牌。\n超过[blue]50[/blue]张后：每打出[blue]5[/blue]张牌，随机弃掉1张手牌（[gold]状态[/gold]与[gold]诅咒[/gold]除外）。\n同时触发多张时，优先[gold]执迷青春版[/gold]，其次[gold]笨拙[/gold]，最后[gold]孢子心灵青春版[/gold]；手牌已满时，多出的牌置入抽牌堆顶。\n连续打出相同的牌不计数；由其他牌/效果自动打出的牌不计数。",
+  "TSUKIYUKIMIYAKO-TECHNIQUE_FUSE.flavor": "术式一旦过载，就会熔断。"
 }

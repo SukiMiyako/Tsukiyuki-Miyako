@@ -11,6 +11,12 @@
     <Sts2DataDir>$(Sts2Dir)\data_sts2_windows_x86_64</Sts2DataDir>
   </PropertyGroup>
 
+  <!--
+    开发用内容（术式熔断 / 两张青春版状态牌 / 临时卡池）以前靠 MIYAKO_DEV.flag 编译开关，
+    现在改成运行时开关：游戏内 BaseLib 配置页 →「版本设置 → 模组版本 = 正式版 / 测试版」
+    （见 MiyakoModCode/Config/MiyakoModConfig.cs）。同一个 DLL 既能发布又能当测试版用。
+  -->
+
   <ItemGroup>
     <Reference Include="sts2">
       <HintPath>$(Sts2DataDir)\sts2.dll</HintPath>

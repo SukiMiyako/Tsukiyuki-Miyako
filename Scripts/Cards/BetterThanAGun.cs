@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
+using Tsukiyuki_Miyako.MiyakoModCode.Cards;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
 using TsukiyukiMiyako.Scripts;
 using TsukiyukiMiyako.Scripts.Resources;
@@ -64,10 +65,16 @@ public sealed class BetterThanAGun : CustomCardModel
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
+        // 跨卡池取配备：别的角色打出这张牌时，他/她自己的卡池里一张配备都没有（见 CrossPoolCards）。
+        List<CardModel> equipment = CrossPoolCards.Equipment(base.Owner);
+        if (equipment.Count == 0)
+        {
+            return;
+        }
+
         IEnumerable<CardModel> forCombat = CardFactory.GetForCombat(
             base.Owner,
-            base.Owner.Character.CardPool.GetUnlockedCards(base.Owner.UnlockState, base.Owner.RunState.CardMultiplayerConstraint)
-                .Where(c => c.CanonicalKeywords.Contains(MyKeywords.Equipment)),
+            equipment,
             base.DynamicVars.Cards.IntValue,
             base.Owner.RunState.Rng.CombatCardGeneration);
 

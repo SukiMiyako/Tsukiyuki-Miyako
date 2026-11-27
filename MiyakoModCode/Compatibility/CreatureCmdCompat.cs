@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Commands;
@@ -86,6 +87,37 @@ public static class CreatureCmdCompat
         typeof(Creature), typeof(CardModel));
 
     /// <summary>
+    /// public-beta 26625880 起，群体 Damage 末尾又多了一个可选参数
+    /// <c>ModifyDamageHookType modifyDamageHookType = ModifyDamageHookType.All</c>，
+    /// 参数个数从 7 变成 8，按精确类型表去 <c>GetMethod</c> 会找不到（→ MissingMethodException）。
+    ///
+    /// 这里不写死那个枚举类型（写了就没法在旧分支继续编译），改为按"名字 + 第 2 个参数是
+    /// <c>IEnumerable&lt;Creature&gt;</c> + 8 个参数"找，调用时把它的默认值补上。
+    /// </summary>
+    private static readonly MethodInfo? DamageManyWithOptionalHookType = typeof(CreatureCmd)
+        .GetMethods(BindingFlags.Public | BindingFlags.Static)
+        .FirstOrDefault(m =>
+            m.Name == nameof(CreatureCmd.Damage)
+            && m.GetParameters().Length == 8
+            && m.GetParameters()[1].ParameterType == typeof(IEnumerable<Creature>));
+
+    /// <summary>把最后一个可选参数（ModifyDamageHookType）的默认值取出来，必要时转成枚举。</summary>
+    private static object? OptionalHookTypeValue(MethodInfo method)
+    {
+        ParameterInfo parameter = method.GetParameters()[7];
+        object? value = parameter.DefaultValue;
+
+        if (value is null || value == DBNull.Value)
+        {
+            return Enum.ToObject(parameter.ParameterType, 14); // ModifyDamageHookType.All
+        }
+
+        return value.GetType() == parameter.ParameterType
+            ? value
+            : Enum.ToObject(parameter.ParameterType, value);
+    }
+
+    /// <summary>
     /// 单体伤害，伤害来源是这张牌本身。
     /// beta: (ctx, Creature, decimal, ValueProp, CardModel?, CardPlay?)；main: 无 CardPlay 版本。
     ///
@@ -150,6 +182,14 @@ public static class CreatureCmdCompat
         CardModel? cardSource,
         CardPlay? cardPlay = null)
     {
+        if (DamageManyWithOptionalHookType != null)
+        {
+            return (Task<IEnumerable<DamageResult>>)DamageManyWithOptionalHookType.Invoke(
+                null,
+                [context, targets, amount, props, dealer, cardSource, cardPlay,
+                 OptionalHookTypeValue(DamageManyWithOptionalHookType)])!;
+        }
+
         if (DamageManyWithPlay != null)
         {
             return (Task<IEnumerable<DamageResult>>)DamageManyWithPlay.Invoke(

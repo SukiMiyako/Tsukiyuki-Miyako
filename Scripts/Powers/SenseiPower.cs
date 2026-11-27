@@ -27,10 +27,10 @@ public sealed class SenseiPower : CustomPowerModel
     public override PowerStackType StackType => PowerStackType.Counter;
 
     /// <summary>
-    /// 允许为负：羁绊到 0 时**不再被移除**，负数可以长期存在，形成"负债羁绊"状态。
+    /// 允许为负：羁绊到 0 时**不再被移除**，负数可以长期存在，形成"羁绊为负"的状态。
     /// 原因：`PowerModel.ApplyInternal` 对负数额度不调用 `ShouldRemoveDueToAmount()`，
     /// 而 `ModifyAmount` 会用"先删后建"的方式让负数实例残留 —— 与其依赖那条不可预期的路径，
-    /// 不如显式允许负值，让寂寞的 `3 + |羁绊|` 有确定意义（越欠越痛）。
+    /// 不如显式允许负值，让寂寞的 `3 + |羁绊|` 有确定意义（负得越多，寂寞越深）。
     /// </summary>
     public override bool AllowNegative => true;
     public override string? CustomPackedIconPath => $"res://Tsukiyuki Miyako/images/powers/{Id.Entry.ToLowerInvariant()}.png";

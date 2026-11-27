@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using Tsukiyuki_Miyako.MiyakoModCode.Cards;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
 
 namespace TsukiyukiMiyako.Scripts.Cards;
@@ -32,8 +33,20 @@ public sealed class WavesLonging : CustomCardModel
     {
     }
 
+    /// <summary>
+    /// 别的角色没有羁绊体系时整张牌空放（规则见 <see cref="BondCards"/>）：
+    /// 红字提示，打出照常吃能量，但什么都不发生。
+    /// </summary>
+    protected override bool ShouldGlowRedInternal => !BondCards.ShouldWork(this);
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
+        // 别的角色没有羁绊体系（且卡组里没有 RABBIT 牌）→ 整张牌空放，见 BondCards
+        if (!BondCards.ShouldWork(this))
+        {
+            return;
+        }
+
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
         // 修复：
         await PowerCmd.Apply<SenseiPower>(new BlockingPlayerChoiceContext(), Owner.Creature, -DynamicVars["SenseiPower"].BaseValue, Owner.Creature, this);

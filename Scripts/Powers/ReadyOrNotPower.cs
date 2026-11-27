@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using BaseLib.Abstracts;
@@ -9,6 +10,7 @@ using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using Tsukiyuki_Miyako.MiyakoModCode.Cards;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
 
 namespace TsukiyukiMiyako.Scripts.Powers;
@@ -28,13 +30,18 @@ public sealed class ReadyOrNotPower : CustomPowerModel
             return;
         }
 
+        // 跨卡池取配备：别的角色拿到这个 power 时，自己的卡池里一张配备都没有（见 CrossPoolCards）。
+        List<CardModel> equipment = CrossPoolCards.Equipment(player);
+        if (equipment.Count == 0)
+        {
+            return;
+        }
+
         for (int i = 0; i < base.Amount; i++)
         {
             CardModel cardModel = CardFactory.GetDistinctForCombat(
                 player,
-                from c in player.Character.CardPool.GetUnlockedCards(player.UnlockState, player.RunState.CardMultiplayerConstraint)
-                where c.CanonicalKeywords.Contains(MyKeywords.Equipment)
-                select c,
+                equipment,
                 1,
                 player.RunState.Rng.CombatCardGeneration).FirstOrDefault()!;
 

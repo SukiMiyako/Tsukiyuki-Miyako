@@ -1,0 +1,6 @@
+﻿[2026-11-08T15:12:54.5441367+08:00] watcher start (10 min)
+[2026-11-08T15:12:54.5561779+08:00] START AdobeIPCBroker pid=652 ppid=38660 cmd="C:\Program Files (x86)\Common Files\Adobe\Adobe Desktop Common\IPCBox\AdobeIPCBroker.exe" "-launchedbyvulcan-38660 D:\PS\Adobe Photoshop 2024\Photoshop.exe"
+[2026-11-08T15:12:54.5561779+08:00] START Photoshop pid=38660 ppid=16284 cmd="D:\PS\Adobe Photoshop 2024\Photoshop.exe" 
+[2026-11-08T15:13:41.8876297+08:00] EXIT pid=38660
+[2026-11-08T15:13:58.6535903+08:00] START Photoshop pid=18476 ppid=16284 cmd="D:\PS\Adobe Photoshop 2024\Photoshop.exe" 
+[2026-11-08T15:14:46.8107610+08:00] EXIT pid=18476

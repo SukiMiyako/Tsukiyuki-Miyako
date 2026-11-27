@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using Tsukiyuki_Miyako.MiyakoModCode.Cards;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
 using TsukiyukiMiyako.Scripts;
 
@@ -36,10 +37,17 @@ public sealed class RabbitSquadAssemble : CustomCardModel
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         SfxCmd.Play("res://Audio/Miyako_ExSkill_3.ogg");
+
+        // 跨卡池取[小队支援]：别的角色打出这张牌时，他/她自己的卡池里一张都没有（见 CrossPoolCards）。
+        List<CardModel> support = CrossPoolCards.Support(base.Owner);
+        if (support.Count == 0)
+        {
+            return;
+        }
+
         IEnumerable<CardModel> forCombat = CardFactory.GetForCombat
         (base.Owner,
-         base.Owner.Character.CardPool.GetUnlockedCards(base.Owner.UnlockState, base.Owner.RunState.CardMultiplayerConstraint)
-         .Where(c => c.CanonicalKeywords.Contains(MyKeywords.Support)),
+         support,
          base.DynamicVars.Cards.IntValue,
          base.Owner.RunState.Rng.CombatCardGeneration);
 

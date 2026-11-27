@@ -5,3 +5,5 @@
 .SpineGodotExtension4.5.1/
 .vscode/
 .github/
+
+# 开发用内容开关已移到游戏内 BaseLib 配置页（模组版本 = 正式版 / 测试版），不再需要 MIYAKO_DEV.flag

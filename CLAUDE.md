@@ -43,8 +43,9 @@ There are no tests or lint commands for this project.
 ### Entry & mod registration
 
 `Scripts/Entry.cs` — the mod entry point marked with `[ModInitializer("Init")]`. On init it:
-1. Creates a Harmony instance (`"sts2.sh1ro.miyako"`) and calls `PatchAll()`
-2. Registers custom Godot scripts via `ScriptManagerBridge.LookupScriptsInAssembly()`
+1. Loads and registers the BaseLib config page (`MiyakoModConfig`, see below)
+2. Creates a Harmony instance (`"sts2.sh1ro.miyako"`) and calls `PatchAll()`
+3. Registers custom Godot scripts via `ScriptManagerBridge.LookupScriptsInAssembly()`
 
 ### Character definition
 
@@ -95,10 +96,21 @@ Powers in `Scripts/Powers/` extend `CustomPowerModel`. They define icon paths, `
 - `Character/MiyakoCardPool.cs`, `MiyakoRelicPool.cs`, `MiyakoPotionPool.cs` — pool definitions
 - `Nodes/` — custom Godot nodes (e.g., `SakiEnergyCounter` extends `NEnergyCounter`)
 
+### Mod config & 版本开关（正式版 / 测试版）
+
+`MiyakoModCode/Config/MiyakoModConfig.cs` — a BaseLib `SimpleModConfig`, registered in `Entry.Init()` and shown under Settings → Mod Configuration → 月雪宫子. Its only option is **模组版本** (`Edition`): `Release` (创意工坊发布内容) or `Beta` (额外开放开发中的临时内容). `MiyakoModConfig.IsBeta` is the single runtime gate; it is read while content registers at startup, so **changes need a game restart**.
+
+Beta-only content must not be compiled behind a `#if` switch anymore. Instead:
+- cards pass `autoAdd: MiyakoModConfig.IsBeta` to the base constructor, so in Release they are never registered into a pool (no rewards, no card library entries); they also override `Pool` to fall back to a vanilla pool so an old save that still contains them keeps rendering (`SporeMindLite`);
+- beta-only card pools narrow `IsShared` / `SeenByDefault` / `AllCards` with `IsBeta` (`TechniqueFuseCardPool`);
+- relics stay registered in Release (an unpooled relic makes `RelicModel.Pool` throw when an old save reads it) and are hidden instead: `MiyakoRelicPool.GetUnlockedRelics` removes them from rewards/shops, `HideBetaRelicsPatch` removes them from `ModelDb.AllRelics` (collection, stats, console).
+
+Localization keys for the page live in `localization/zhs/settings_ui.json`: `TSUKIYUKIMIYAKO.mod_title`, `TSUKIYUKIMIYAKO-EDITION.title`, `TSUKIYUKIMIYAKO-EDITION.Release` / `.Beta`, `TSUKIYUKIMIYAKO-EDITION.hover.title` / `.hover.desc`.
+
 ### Localization
 
 JSON files in `Tsukiyuki Miyako/localization/zhs/` (Simplified Chinese):
-- `cards.json`, `powers.json`, `relics.json`, `orbs.json`, `characters.json`, `card_keywords.json`, `ancients.json`, `static_hover_tips.json`
+- `cards.json`, `powers.json`, `relics.json`, `orbs.json`, `characters.json`, `card_keywords.json`, `ancients.json`, `static_hover_tips.json`, `settings_ui.json` (mod config page labels)
 
 Key format: `TSUKIYUKIMIYAKO-CLASSNAME.title` and `TSUKIYUKIMIYAKO-CLASSNAME.description`. The mod prefix is always uppercase; class name matches the C# class name in uppercase. Dynamic variables use format strings like `{Damage:diff()}`, `{Block:diff()}`, `{Stars:starIcons()}`.
 

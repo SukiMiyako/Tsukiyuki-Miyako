@@ -36,6 +36,9 @@ namespace TsukiyukiMiyako.Scripts.Cards;
 /// 结果进了状态反而打不出「RABBIT1，开始清扫」（3 费）。
 /// 给 3 点能量等于把这一回合的"输出机会"还回来：
 /// 獠牙(0) + 清扫(3) 能一回合走完，而不是进了寂寞却站着挨打。
+///
+/// ★ 2026-10-22：失血 10 → 6。实测 10 点会把自己扣死（连打失血牌直接躺），
+/// 寂寞自带"每命中回复 1 点"之后，失血仍然是最硬的代价，只是不再一击自杀。
 /// </summary>
 [Pool(typeof(MiyakoCardPool))]
 public sealed class RabbitFang : CustomCardModel
@@ -52,7 +55,7 @@ public sealed class RabbitFang : CustomCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new HpLossVar(10m),                        // 失去生命（不吃格挡/减伤）
+        new HpLossVar(6m),                         // 失去生命（不吃格挡/减伤）
         new PowerVar<StrengthPower>(10m),          // 获得力量
         new PowerVar<FrailPower>(FrailTurns),      // 脆弱
         new DynamicVar("DexLoss", RabbitFangPower.DexterityPenalty),  // 失去敏捷

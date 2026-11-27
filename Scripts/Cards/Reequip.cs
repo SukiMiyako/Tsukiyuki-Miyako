@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
+using Tsukiyuki_Miyako.MiyakoModCode.Cards;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
 using Tsukiyuki_Miyako.MiyakoModCode.Compatibility;
 using TsukiyukiMiyako.Scripts;
@@ -68,12 +69,16 @@ public sealed class Reequip : CustomCardModel
             await CardCmdCompat.Exhaust(choiceContext, card);
         }
 
-        // 2) 生成 4 张配备，塞回手牌
+        // 2) 生成 4 张配备，塞回手牌。跨卡池取，别的角色也能拿到（见 CrossPoolCards）。
+        List<CardModel> equipment = CrossPoolCards.Equipment(Owner);
+        if (equipment.Count == 0)
+        {
+            return;
+        }
+
         IEnumerable<CardModel> forCombat = CardFactory.GetForCombat(
             Owner,
-            Owner.Character.CardPool.GetUnlockedCards(
-                    Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)
-                .Where(c => c.CanonicalKeywords.Contains(MyKeywords.Equipment)),
+            equipment,
             DynamicVars.Cards.IntValue,
             Owner.RunState.Rng.CombatCardGeneration);
 

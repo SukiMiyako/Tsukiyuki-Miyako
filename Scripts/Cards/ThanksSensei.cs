@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
+using Tsukiyuki_Miyako.MiyakoModCode.Cards;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
 using TsukiyukiMiyako.Scripts;
 
@@ -51,8 +52,20 @@ public sealed class ThanksSensei : CustomCardModel
     {
     }
 
+    /// <summary>
+    /// 别的角色没有羁绊体系时整张牌空放（规则见 <see cref="BondCards"/>）：
+    /// 红字提示，打出照常吃能量，但什么都不发生。
+    /// </summary>
+    protected override bool ShouldGlowRedInternal => !BondCards.ShouldWork(this);
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
+        // 别的角色没有羁绊体系（且卡组里没有 RABBIT 牌）→ 整张牌空放，见 BondCards
+        if (!BondCards.ShouldWork(this))
+        {
+            return;
+        }
+
         // 1) 消耗 1 层羁绊（允许走负数 —— 这就是寂寞路线的入口）
         await PowerCmd.Apply<SenseiPower>(
             choiceContext,
@@ -61,11 +74,16 @@ public sealed class ThanksSensei : CustomCardModel
             base.Owner.Creature,
             this);
 
-        // 2) 给 1 张随机配备（当回合免费），写法照军备箱
+        // 2) 给 1 张随机配备（当回合免费），写法照军备箱。跨卡池取，别的角色也能拿到（见 CrossPoolCards）。
+        List<CardModel> equipment = CrossPoolCards.Equipment(base.Owner);
+        if (equipment.Count == 0)
+        {
+            return;
+        }
+
         IEnumerable<CardModel> forCombat = CardFactory.GetForCombat(
             base.Owner,
-            base.Owner.Character.CardPool.GetUnlockedCards(base.Owner.UnlockState, base.Owner.RunState.CardMultiplayerConstraint)
-                .Where(c => c.CanonicalKeywords.Contains(MyKeywords.Equipment)),
+            equipment,
             1,
             base.Owner.RunState.Rng.CombatCardGeneration);
 

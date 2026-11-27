@@ -1,0 +1,35 @@
+{
+  "generatedAtUtc": "2026-11-09T10:34:14.996471+00:00",
+  "trigger": "LogStateDivergence",
+  "ritsuLibVersion": "0.6.10",
+  "role": "Host",
+  "remotePeerId": 76561199783030036,
+  "localChecksum": {
+    "id": 511,
+    "checksum": 3324581992,
+    "context": "finished action execution PlayCardAction card: CARD.SUNUO_CARD_QU_LAI (18345156) index: 138 targetid: ",
+    "modelDbHashUsesDeterministicCache": false,
+    "savedPropertyNetIdUsesDeterministicSort": true
+  },
+  "remoteChecksum": {
+    "id": 511,
+    "checksum": 448797210,
+    "context": "Remote divergence message",
+    "modelDbHashUsesDeterministicCache": false,
+    "savedPropertyNetIdUsesDeterministicSort": true
+  },
+  "localLogs": {
+    "available": true,
+    "capturedAtUtc": "2026-11-09T10:34:14.9622156+00:00",
+    "totalRecordCount": 5000,
+    "includedRecordCount": 5000,
+    "droppedOldRecordCount": 0
+  },
+  "remoteLogs": {
+    "available": true,
+    "capturedAtUtc": "2026-11-09T10:34:11.6700958+00:00",
+    "totalRecordCount": 5000,
+    "includedRecordCount": 5000,
+    "droppedOldRecordCount": 0
+  }
+}

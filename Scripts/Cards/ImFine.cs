@@ -43,8 +43,8 @@ public sealed class ImFine : CustomCardModel
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new HpLossVar(2m),                        // 失去生命（不吃格挡/减伤）
-        new PowerVar<StrengthPower>(3m),          // +力量
-        new PowerVar<DexterityPower>(3m)          // +敏捷
+        new PowerVar<StrengthPower>(4m),          // +力量
+        new PowerVar<DexterityPower>(4m)          // +敏捷
     ];
 
     /// <summary>消耗 —— 项目规则：只可在[寂寞]下打出的牌一律带消耗。</summary>

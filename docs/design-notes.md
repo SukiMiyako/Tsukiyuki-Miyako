@@ -265,3 +265,47 @@ protected override IEnumerable<DynamicVar> CanonicalVars => [
 
 **待评估**
 - `ARMOR_PIERCE_DAMAGE` 数值偏低：1 费单体仅 3 伤（单体基准 6），建议提到 5~6 伤或改成 0 费纯功能牌
+
+**卡牌行为已修（2026-10-22）**
+- ✅ `PLEASE_PROTECT_ME`「请你守护着我哦」：已改为「**9 格挡**；若到你的下个回合开始为止**未失去生命值**，获得 **1 层**羁绊」，结算走 `PleaseProtectMePower`。
+  - 卡牌：`OnPlay` 只举盾，然后挂延迟 power，不再直接 `PowerCmd.Apply<SenseiPower>`。
+  - Power：照 `FightBackPower` 的写法——`AfterCurrentHpChanged` 记 `_tookHpLoss`（`delta < 0`），`AfterPlayerTurnStart` 若没掉血就 `PowerCmd.Apply<SenseiPower>(Amount)` 再自移除；`_source` 用于让羁绊吃 `星空奇迹` 的 +1。
+  - 本地化：补 `TSUKIYUKIMIYAKO-PLEASE_PROTECT_ME_POWER.title/.description`。
+  - 图标已存在：`images/powers/tsukiyukimiyako-please_protect_me_power.png`。
+  - 升级维持格挡 9→12（羁绊层数不变）。
+
+## 4. 卡牌草案
+
+### 「我知道，您一直都在」`AlwaysThere`（已落地 2026-10-22）
+| | |
+|---|---|
+| 费 / 稀有 / 类型 | 1 费 / 稀有 / 技能 / 自身 |
+| 关键词 | RABBIT（仅寂寞可打）、消耗 |
+| 效果 | 接下来 5 回合，每回合开始时回复 5 点生命；期间无法获得[师生羁绊] |
+| 合计 | 25 点生命（战斗提前结束则吃不满） |
+| 升级 | 每回合回复 5→7（总 25→35） |
+
+**设计定位（作者定稿）**：血条是资源，寂寞体系里血条要反复横跳。这张把"25 点一口拉满"改成"5 回合 × 5 点持续回血"，用 5 回合的羁绊封锁换一条会回弹的血线——短战斗吃不满，长战斗才回本。
+
+**机制**
+- 打出时挂一个 5 层的 `AlwaysTherePower`：每回合开始回 5 血、层数 -1，归零时移除。
+- 期间封住**所有** `SenseiPower` 的正向变化（包括「暂时的距离」的返还），负向变化照常。
+- 因为封了羁绊，5 回合内无法退出寂寞 → 这 5 回合没有格挡，只能靠回血 / 缓冲 / 无实体撑。
+- 5 回合后封锁解除，羁绊牌重新可用（如果还没死）。
+
+**实现备忘**
+- 卡：1 费 Rare Skill，RABBIT + Exhaust，`IsPlayable` 要求寂寞；`CanonicalVars` = `PowerVar<AlwaysTherePower>(5m)` + `HealVar(5m)`。
+- Power：`AlwaysTherePower : MiyakoModPower`，`Counter`，Amount = 剩余回合；额外字段 `HealPerTurn`（默认 5，卡牌打出后由 `HealVar` 配置，方便升级）。
+  - `AfterPlayerTurnStart`：`CreatureCmd.Heal(Owner, HealPerTurn)` → `PowerCmd.Apply<AlwaysTherePower>(-1)`（归零 `ShouldRemoveDueToAmount` 自动移除）。
+  - `TryModifyPowerAmountReceived(canonicalPower, target, amount, applier, out modified)`：`canonicalPower is SenseiPower && target == Owner && amount > 0` → `modified = 0; return true`。
+    - 这个钩子在 `PowerCmd.Apply`（新挂，PowerCmd.cs:127）和 `ModifyAmount`（改现有，PowerCmd.cs:234）两条路径上都会走，**而且不看 applier** —— 所以能连 `BondReturnPower` 的 null-applier 返还一起封住。
+- 卡图：`images/cards/tsukiyukimiyako-always_there.png`。
+
+## 5. 2026-10-22 平衡改动
+
+- `RABBIT_FANG`「兔子的獠牙」失血 **10 → 6**：实测 10 点会把自己扣死（连打失血牌直接躺）。
+- `LONELINESS_POWER`「寂寞」自带续航：**陷入寂寞时抽 2 张牌**（`AfterApplied`，只在新建时触发）+ **每造成 2 次伤害回复 1 点生命**（`AfterDamageGiven`，只认 `cardSource != null && IsPoweredAttack`）。大头吸血仍在 `BestDefense`（10%），状态只是底子。
+- `STAY_AWAY`「离我远点」升级改为**去掉消耗**（不加伤害）：基础仍是 15 伤 + 1 缓冲 + 消耗，升级后可重复。
+- `REGAIN_SPIRIT`「重振精神」升级从 +2 力量改为**去掉消耗**（不加力量）：进寂寞总得有一张能反复打的输出件。
+- 可调旋钮：每 N 次伤害回复 1 点（当前 N=2）；进入寂寞时抽牌数（当前 2 张）。
+

@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using Tsukiyuki_Miyako.MiyakoModCode.Cards;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
 using TsukiyukiMiyako.Scripts;
 
@@ -32,12 +33,23 @@ public sealed class ArmoryBox : CustomCardModel
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
+        // ★ 生成池必须跨卡池取：配备牌全在 MiyakoCardPool 里，别的角色打出这张牌时
+        //   Owner.Character.CardPool 一张都筛不出来 → 生成空集合 →
+        //   CardFactory.GetForCombat 里 rng.NextItem(空) 返回 null、CreateCard(null) 抛异常，
+        //   表现就是「打出去了却没有任何反应」。详见 CrossPoolCards 的注释。
+        List<CardModel> equipment = CrossPoolCards.Equipment(base.Owner);
+        if (equipment.Count == 0)
+        {
+            return;
+        }
+
         IEnumerable<CardModel> forCombat = CardFactory.GetForCombat
-        (base.Owner,
-         base.Owner.Character.CardPool.GetUnlockedCards(base.Owner.UnlockState, base.Owner.RunState.CardMultiplayerConstraint)
-         .Where(c => c.CanonicalKeywords.Contains(MyKeywords.Equipment)),
-         base.DynamicVars.Cards.IntValue,
-         base.Owner.RunState.Rng.CombatCardGeneration);
+        (
+            base.Owner,
+            equipment,
+            base.DynamicVars.Cards.IntValue,
+            base.Owner.RunState.Rng.CombatCardGeneration
+        );
 
         foreach (CardModel item in forCombat)
         {

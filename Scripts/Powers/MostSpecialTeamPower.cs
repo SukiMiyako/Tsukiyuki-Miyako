@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using Tsukiyuki_Miyako.MiyakoModCode.Cards;
 
 namespace TsukiyukiMiyako.Scripts;
 
@@ -38,10 +39,15 @@ public sealed class MostSpecialTeamPower : CustomPowerModel
         var data = GetInternalData<Data>();
         data.GeneratedCards.Clear();
 
+        // 跨卡池取[小队支援]：别的角色拿到这个 power 时，自己的卡池里一张都没有（见 CrossPoolCards）。
+        List<CardModel> support = CrossPoolCards.Support(player);
+        if (support.Count == 0)
+        {
+            return;
+        }
+
         CardModel card = CardFactory.GetDistinctForCombat(player,
-            from c in player.Character.CardPool.GetUnlockedCards(player.UnlockState, player.RunState.CardMultiplayerConstraint)
-            where c.CanonicalKeywords.Contains(MyKeywords.Support)
-            select c, 1, player.RunState.Rng.CombatCardGeneration).FirstOrDefault()!;
+            support, 1, player.RunState.Rng.CombatCardGeneration).FirstOrDefault()!;
 
         if (card != null)
         {

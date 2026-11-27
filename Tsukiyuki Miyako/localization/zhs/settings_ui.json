@@ -1,0 +1,10 @@
+{
+  "TSUKIYUKIMIYAKO.mod_title": "月雪宫子",
+
+  "TSUKIYUKIMIYAKO-VERSION_SETTINGS.title": "版本设置",
+  "TSUKIYUKIMIYAKO-EDITION.title": "模组版本",
+  "TSUKIYUKIMIYAKO-EDITION.Release": "正式版",
+  "TSUKIYUKIMIYAKO-EDITION.Beta": "测试版",
+  "TSUKIYUKIMIYAKO-EDITION.hover.title": "模组版本",
+  "TSUKIYUKIMIYAKO-EDITION.hover.desc": "正式版：与创意工坊发布的内容一致。\n测试版：额外开放开发中的临时内容（遗物「术式熔断」、状态牌「孢子心灵青春版 / 执迷青春版」）。\n切换后需要重启游戏才会完全生效；联机时双方必须选同一个版本，否则内容会不同步。"
+}

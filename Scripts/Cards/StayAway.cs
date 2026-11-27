@@ -17,7 +17,7 @@ using TsukiyukiMiyako.Scripts.Powers;
 namespace TsukiyukiMiyako.Scripts.Cards;
 
 /// <summary>
-/// 「离我远点！」——1 能量 / 攻击 / 普通 / 单体。**仅能在[寂寞]状态下打出，消耗。**
+/// 「离我远点！」——1 能量 / 攻击 / 普通 / 单体。**仅能在[寂寞]状态下打出。**
 ///
 /// 造成 15 点伤害，并获得 1 层[gold]缓冲[/gold]。
 ///
@@ -29,7 +29,9 @@ namespace TsukiyukiMiyako.Scripts.Cards;
 /// 对多段敌人三层两下就烧完，对 Boss 的单发重击等于完全豁免一次 —— 强度上限被敌人形态卡住。
 ///
 /// 关键词：
-///   · 消耗（项目规则 —— 只可在[寂寞]下打出的牌一律带消耗）
+///   · 消耗（基础）→ **升级后去掉消耗**，不加伤害：
+///     寂寞流需要一个"每回合一次的单发护盾"来支撑"待在寂寞里"，
+///     但直接给基础牌太强；把"可重复"放在篝火升级上，作为资源交换。
 ///   · RABBIT —— 寂寞专属，且**寂寞结束时缓冲一起收回**（不给白嫖）。
 ///     收回由 <see cref="TsukiyukiMiyako.Scripts.Powers.StayAwayPower"/> 负责：
 ///     卡牌当场给缓冲，power 只负责记账，寂寞结束时把没被打掉的那部分扣回来。
@@ -45,7 +47,9 @@ public sealed class StayAway : CustomCardModel
     private const TargetType targetType = TargetType.AnyEnemy;
     private const bool shouldShowInCardLibrary = true;
 
-    /// <summary>消耗 —— 项目规则：只可在[寂寞]下打出的牌一律带消耗。</summary>
+    /// <summary>
+    /// 基础带消耗；升级由 <see cref="OnUpgrade"/> 去掉（不加伤害）。
+    /// </summary>
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
     [
         CardKeyword.Exhaust,
@@ -111,7 +115,7 @@ public sealed class StayAway : CustomCardModel
 
     protected override void OnUpgrade()
     {
-        // 升级只加伤害：缓冲层数不动（多一层缓冲约等于多一次完整豁免，太贵）
-        DynamicVars.Damage.UpgradeValueBy(3m);
+        // 升级去掉消耗，不加伤害 —— "可重复的续航件"是篝火升级的回报
+        RemoveKeyword(CardKeyword.Exhaust);
     }
 }

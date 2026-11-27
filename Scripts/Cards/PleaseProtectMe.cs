@@ -18,16 +18,15 @@ namespace TsukiyukiMiyako.Scripts.Cards;
 /// <summary>
 /// 「请你守护着我哦」——1 能量 / 技能 / 普通 / 自身。
 ///
-/// 获得 9 点格挡，并**立即**获得 1 层羁绊。
+/// 获得 9 点格挡；若到你的**下个回合开始**为止**未失去生命值**，获得 1 层羁绊。
 ///
 /// 定位：Common 档的羁绊来源 —— 之前整个 Common 层**一张产出羁绊的牌都没有**
 /// （只有「帮大忙了！老师！」「得寸进尺」「像你这样的大人……」这些消耗方），
 /// 而前三场抽到的几乎都是 Common，导致羁绊攒不起来、
 /// 「那片星空，名为奇迹」「温柔依赖症」这些放大器前期空转。
 ///
-/// 历史：早期版本是「12 格挡 + 到下一回合没掉血才给 2 层羁绊」（带一个延迟结算 power）。
-/// 现在改成**即时、小额、稳定**：羁绊当场到账，可以当回合就吃到放大器，
-/// 也不用再为它维持一个只服务一次结算的状态。
+/// 结算交给 <see cref="PleaseProtectMePower"/>（照 `FightBackPower` 的写法）：
+/// 举盾 → 挨过敌方回合 → 没掉血才给羁绊。被格挡住的攻击不算掉血。
 /// </summary>
 [Pool(typeof(MiyakoCardPool))]
 public sealed class PleaseProtectMe : CustomCardModel
@@ -47,6 +46,7 @@ public sealed class PleaseProtectMe : CustomCardModel
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
+        HoverTipFactory.FromPower<PleaseProtectMePower>(),
         HoverTipFactory.FromPower<SenseiPower>(),
         HoverTipFactory.Static(StaticHoverTip.Block)
     ];
@@ -64,13 +64,14 @@ public sealed class PleaseProtectMe : CustomCardModel
         // 1) 先举盾
         await CreatureCmd.GainBlock(base.Owner.Creature, base.DynamicVars.Block, cardPlay);
 
-        // 2) 立即获得羁绊（不再延迟到下回合，所以不需要额外的 power）
-        await PowerCmd.Apply<SenseiPower>(
+        // 2) 记账：到你的下个回合开始，没掉血才给羁绊
+        var power = await PowerCmd.Apply<PleaseProtectMePower>(
             choiceContext,
             base.Owner.Creature,
             base.DynamicVars["SenseiPower"].BaseValue,
             base.Owner.Creature,
             this);
+        power?.SetSource(this);
     }
 
     protected override void OnUpgrade()

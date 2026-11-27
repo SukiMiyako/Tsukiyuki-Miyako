@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.ValueProps;
+using Tsukiyuki_Miyako.MiyakoModCode.Cards;
 using Tsukiyuki_Miyako.MiyakoModCode.Character;
 using TsukiyukiMiyako.Scripts;
 using TsukiyukiMiyako.Scripts.Resources;
@@ -73,11 +74,16 @@ public sealed class PlunderShot : CustomCardModel
             return;
         }
 
-        // 击杀 → 摸 1 张随机配备（当回合免费）
+        // 击杀 → 摸 1 张随机配备（当回合免费）。跨卡池取，别的角色也能拿到（见 CrossPoolCards）。
+        List<CardModel> equipment = CrossPoolCards.Equipment(base.Owner);
+        if (equipment.Count == 0)
+        {
+            return;
+        }
+
         IEnumerable<CardModel> forCombat = CardFactory.GetForCombat(
             base.Owner,
-            base.Owner.Character.CardPool.GetUnlockedCards(base.Owner.UnlockState, base.Owner.RunState.CardMultiplayerConstraint)
-                .Where(c => c.CanonicalKeywords.Contains(MyKeywords.Equipment)),
+            equipment,
             1,
             base.Owner.RunState.Rng.CombatCardGeneration);
 
